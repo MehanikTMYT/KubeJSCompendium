@@ -1,0 +1,23 @@
+[
+  {
+    "id": "kubejs_mekanism",
+    "path": "/root/home/forks/kubejs-addons/KubeJSMekanism/build/libs/kubejs-mekanism-neoforge-2101.1.7-26.1.2-local.1794416968.jar",
+    "mtime": "2026-11-11T17:09:34.884547+00:00",
+    "sha256": "e5f7de5b0345edb298b35d4074a4bf35d174ca5fb047addb06a8bfd8fe3af50c",
+    "metadata": "modLoader = \"javafml\"\nloaderVersion = \"[4,)\"\nissueTrackerURL = \"https://kubejs.com/support?source=kubejs_mekanism&mc=26.1&loader=neoforge\"\nlicense = \"MIT\"\n\n[[mods]]\nmodId = \"kubejs_mekanism\"\nversion = \"2101.1.7-26.1.2-local.1794416968\"\ndisplayName = \"KubeJS Mekanism\"\nauthors = \"latvian.dev\"\ndescription = '''\nKubeJS Mekanism integration\n'''\nlogoFile = \"kubejs_mekanism_logo.png\"\nmodUrl = \"https://kubejs.com\"\ndisplayURL = \"https://kubejs.com\"\n\n[[dependencies.kubejs_mekanism]]\nmodId = \"neoforge\"\ntype = \"required\"\nversionRange = \"[26.1.2,26.2)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.kubejs_mekanism]]\nmodId = \"minecraft\"\ntype = \"required\"\nversionRange = \"[26.1.2,26.2)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.kubejs_mekanism]]\nmodId = \"kubejs\"\ntype = \"required\"\nversionRange = \"[26.1.2-8.0.7,)\"\nordering = \"AFTER\"\nside = \"BOTH\"\n\n[[dependencies.kubejs_mekanism]]\nmodId = \"mekanism\"\ntype = \"required\"\n# port-26.1.2: maven-\u043a\u043e\u043e\u0440\u0434\u0438\u043d\u0430\u0442\u0430 (26.1.2-10.8.0.homebaked) \u2260 \u0432\u043d\u0443\u0442\u0440\u0435\u043d\u043d\u0435\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u0432 mods.toml mekanism (10.8.0) \u2014 range \u043f\u043e \u0444\u0430\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u043e\u0439\nversionRange = \"[10.8.0,)\"\nordering = \"AFTER\"\nside = \"BOTH\"\n"
+  },
+  {
+    "id": "lootjs",
+    "path": "/root/home/forks/kubejs-addons/LootJS-ref/build/libs/lootjs-neoforge-26.1.2-4.0.0.jar",
+    "mtime": "2026-11-11T10:17:57.184542+00:00",
+    "sha256": "84fcef7bd402ccbfe8930516b74f63a4641d376741d133d9a2bb45e1ecca7d26",
+    "metadata": "modLoader = \"javafml\"\nloaderVersion = \"[2,)\"\nissueTrackerURL = \"https://github.com/AlmostReliable/lootjs/issues\"\nlicense = \"GNU Lesser General Public License v3.0\"\n\n[[mods]]\nmodId = \"lootjs\"\nversion = \"26.1.2-4.0.0\"\ndisplayName = \"LootJS\"\nauthors = \"AlmostReliable\"\ndescription = '''Modify loot through KubeJS.'''\n\n[[dependencies.lootjs]]\nmodId = \"neoforge\"\ntype = \"required\"\nversionRange = \"[26.1.2.84,)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.lootjs]]\nmodId = \"minecraft\"\ntype = \"required\"\nversionRange = \"[26.1.2,)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.lootjs]]\nmodId = \"kubejs\"\ntype = \"optional\"\nversionRange = \"[26.1.2-8.0.4,)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[mixins]]\nconfig = \"lootjs.mixins.json\"\n"
+  },
+  {
+    "id": "morejs",
+    "path": "/root/home/forks/kubejs-addons/MoreJS/build/libs/morejs-neoforge-26.1.2-0.16.0.jar",
+    "mtime": "2026-11-11T11:38:39.193546+00:00",
+    "sha256": "db100750602dad5384617b3fd091d8b47a02e0fa64e1a8867ad7a6f36b96cb97",
+    "metadata": "modLoader = \"javafml\"\nloaderVersion = \"[4,)\"\nissueTrackerURL = \"https://github.com/AlmostReliable/morejs/issues\"\nlicense = \"GNU Lesser General Public License v3.0\"\n\n[[mods]]\nmodId = \"morejs\"\nversion = \"26.1.2-0.16.0\"\ndisplayName = \"MoreJS\"\nauthors = \"AlmostReliable\"\ndescription = '''More KubeJS stuff.'''\n\n[[dependencies.morejs]]\nmodId = \"neoforge\"\ntype = \"required\"\nversionRange = \"[26.1.2.126,)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.morejs]]\nmodId = \"minecraft\"\ntype = \"required\"\nversionRange = \"[26.1.2,26.2)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[dependencies.morejs]]\nmodId = \"kubejs\"\ntype = \"required\"\nversionRange = \"[26.1.2-8.0.7,)\"\nordering = \"NONE\"\nside = \"BOTH\"\n\n[[mixins]]\nconfig = \"morejs.mixins.json\"\n"
+  }
+]

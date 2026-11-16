@@ -1,0 +1,181 @@
+buildscript {
+    repositories { mavenCentral() }
+    // port-26.1.2: ASM — снятие @Mod с вклеенных аддон-классов (см. jar.doLast ниже)
+    dependencies { classpath 'org.ow2.asm:asm:9.9.1' }
+}
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven { url 'https://maven.neoforged.net/releases' }
+    maven {
+        url 'https://maven.latvian.dev/releases'
+        content {
+            includeGroup 'dev.latvian.mods'
+            includeGroup 'dev.latvian.apps' // port-26.1.2: транзит kubejs tiny-java-server (ловушка: Could not find any matches)
+        }
+    }
+    maven {
+        url 'https://jitpack.io'
+        content { includeGroup 'com.github.rtyley' }
+    }
+    maven {
+        url 'https://modmaven.dev/'
+        content { includeGroup 'mekanism' }
+    }
+}
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = file 'runs/client'
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString(), '--width', '1280', '--height', '720')
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file 'runs/server'
+        }
+    }
+    // port-26.1.2: мод для рантайма — сам fat-jar (см. runtimeOnly ниже).
+    // dev-sourceSet НЕ годится: аддон-классы/миксины/AT живут только в собранном jar —
+    // иначе «A mixin config named lootjs.mixins.json ... doesn't exist» и нет entrypoint'ов аддонов.
+}
+// Flat jar modules: EMI Compendium pattern; no nested jars or replacement entrypoints.
+def jarModules = [
+    [id: 'kubejs_mekanism', jar: '../KubeJSMekanism/build/libs/kubejs-mekanism-neoforge-2101.1.7-26.1.2.jar'],
+    [id: 'lootjs', jar: '../LootJS-ref/build/libs/lootjs-neoforge-26.1.2-4.0.0.jar'],
+    [id: 'morejs', jar: '../MoreJS/build/libs/morejs-neoforge-26.1.2-0.16.0.jar']
+]
+dependencies {
+    jarModules.each { m -> compileOnly files(m.jar) }
+    // port-26.1.2: рантайм для smoke — все три [[mods]] требуют kubejs, KJM требует mekanism (ловушка: Missing mandatory dependencies)
+    implementation('dev.latvian.mods:kubejs-neoforge:26.1.2-8.0.7') {
+        exclude group: 'dev.latvian.mods', module: 'better-advanced-tooltips'
+    }
+    // KubeJS8 needs BATIcons on dedicated server too; later builds require NeoForge 26.3.
+    runtimeOnly 'dev.latvian.mods:better-advanced-tooltips:2601.1.0-build.11'
+    runtimeOnly 'mekanism:Mekanism:26.1.2-10.8.0.homebaked'
+    // сам fat-jar как мод рантайма (auto-discover по mods.toml, как kubejs/mekanism)
+    runtimeOnly files(tasks.jar)
+}
+// Merge all KubeJS and Java service registrations instead of discarding duplicate providers.
+def mergedRegistrations = tasks.register('mergeRegistrations') {
+    inputs.files(jarModules.collect { file(it.jar) })
+    outputs.dir(layout.buildDirectory.dir('mergedRegistrations'))
+    doLast {
+        def target = layout.buildDirectory.dir('mergedRegistrations').get().asFile
+        delete target
+        def registrations = [:]
+        jarModules.each { m ->
+            zipTree(file(m.jar)).matching {
+                include 'kubejs.plugins.txt', 'kubejs.classfilter.txt', 'META-INF/services/**'
+            }.visit { d ->
+                if (!d.directory) {
+                    def lines = registrations.computeIfAbsent(d.relativePath.pathString) { new LinkedHashSet() }
+                    d.file.readLines('UTF-8').each { lines.add(it) }
+                }
+            }
+        }
+        registrations.each { name, lines ->
+            def out = new File(target, name)
+            out.parentFile.mkdirs()
+            out.setText(lines.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+// Generated registrations take precedence and track changes to the input jars.
+tasks.named('processResources') {
+    dependsOn mergedRegistrations
+    exclude 'kubejs.plugins.txt', 'kubejs.classfilter.txt', 'META-INF/services/**'
+}
+tasks.named('jar', Jar).configure {
+    dependsOn mergedRegistrations
+    from(mergedRegistrations)
+    from('LICENSE')
+    jarModules.each { m ->
+        from(zipTree(file(m.jar))) {
+            exclude 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'META-INF/MANIFEST.MF',
+                    'pack.mcmeta', 'architectury.common.json', 'kubejs.plugins.txt',
+                    'kubejs.classfilter.txt', 'META-INF/services/**', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+            eachFile { d ->
+                switch (d.path) {
+                    case 'META-INF/accesstransformer.cfg': d.path = "META-INF/${m.id}_at.cfg"; break
+                    case 'logo.png': d.path = "${m.id}_logo.png"; break
+                    case 'icon.png': d.path = "${m.id}_logo.png"; break
+                    case 'LICENSE': d.path = "LICENSE-${m.id}"; break
+                }
+            }
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    archiveFileName = "kubejs-compendium-${project.version}-neoforge.jar"
+    manifest { attributes 'Automatic-Module-Name': 'ru.mehtm.kubejscompendium' }
+}
+// port-26.1.2: FML СКАНИРУЕТ @Mod-классы файла и требует, чтобы их modId был объявлен в [[mods]]
+// («contains mod entrypoint class ... which does not exist»), а КАЖДЫЙ контейнер файла заставляет
+// kubejs перечитывать kubejs.plugins.txt (4× → «Wrapper ... already exists»). Поэтому у вклеенных
+// аддон-классов снимается аннотация @Mod — их логика запускается вручную из KubeJSCompendium.<init>.
+tasks.named('jar', Jar).configure {
+    doLast {
+        def targets = [
+                'dev/latvian/mods/kubejs/mekanism/KubeJSMekanism.class',
+                'com/almostreliable/lootjs/LootJS.class',
+                'com/almostreliable/morejs/MoreJS.class'
+        ]
+        def f = archiveFile.get().asFile
+        def tmp = new File(f.absolutePath + '.stripped')
+        def zin = new java.util.zip.ZipInputStream(new FileInputStream(f))
+        def zout = new java.util.zip.ZipOutputStream(new FileOutputStream(tmp))
+        try {
+            def entry
+            while ((entry = zin.nextEntry) != null) {
+                def baos = new ByteArrayOutputStream()
+                def buf = new byte[8192]
+                int n
+                while ((n = zin.read(buf)) > 0) baos.write(buf, 0, n)
+                def bytes = baos.toByteArray()
+                if (targets.contains(entry.name)) {
+                    def cw = new org.objectweb.asm.ClassWriter(0)
+                    def cv = new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                        @Override
+                        org.objectweb.asm.AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+                            return descriptor == 'Lnet/neoforged/fml/common/Mod;' ? null : super.visitAnnotation(descriptor, visible)
+                        }
+                    }
+                    new org.objectweb.asm.ClassReader(bytes).accept(cv, 0)
+                    bytes = cw.toByteArray()
+                }
+                def ne = new java.util.zip.ZipEntry(entry.name)
+                ne.time = entry.time
+                zout.putNextEntry(ne)
+                zout.write(bytes)
+                zout.closeEntry()
+            }
+        } finally {
+            zout.close()
+            zin.close()
+        }
+        f.delete()
+        tmp.renameTo(f)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+}

@@ -1,0 +1,3 @@
+dev.latvian.mods.kubejs.mekanism.MekanismKubeJSPlugin mekanism
+com.almostreliable.lootjs.kube.LootJSPlugin
+com.almostreliable.morejs.Plugin

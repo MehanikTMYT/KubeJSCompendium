@@ -1,0 +1,21 @@
+{
+  "META-INF/MANIFEST.MF": [
+    "kubejs_mekanism",
+    "lootjs",
+    "morejs"
+  ],
+  "kubejs.plugins.txt": [
+    "kubejs_mekanism",
+    "lootjs",
+    "morejs"
+  ],
+  "META-INF/neoforge.mods.toml": [
+    "kubejs_mekanism",
+    "lootjs",
+    "morejs"
+  ],
+  "META-INF/accesstransformer.cfg": [
+    "lootjs",
+    "morejs"
+  ]
+}
